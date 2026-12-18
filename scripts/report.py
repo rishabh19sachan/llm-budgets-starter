@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Who used how much: per team, per person (and per model), per end user of the shared app."""
 import json
+import time
 
 from gw import KEYS_FILE, call
 
 keys = json.loads(KEYS_FILE.read_text())
+
+# The gateway enforces budgets from memory and writes spend to Postgres in batches.
+# Wait a few seconds after the demo so the numbers below are complete.
+print("waiting 15 s for spend to be written...\n")
+time.sleep(15)
 
 
 def money(x):
