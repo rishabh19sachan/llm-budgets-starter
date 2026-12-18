@@ -96,6 +96,10 @@ timeout 120 bash -c 'until curl -sf http://localhost:4100/health/liveliness >/de
 python3 scripts/setup.py
 ```
 
+Expected output:
+
+![setup output](docs/images/setup.png)
+
 `compose.hostnet.yml` runs the gateway on the host network so it can reach a model server that
 listens only on `127.0.0.1` (Ollama's default). If your model server listens on all interfaces,
 plain `docker compose up -d` works too.
@@ -116,8 +120,12 @@ python3 scripts/demo.py
 | 4 | asha keeps calling `smart` | blocked by her budget within a few requests |
 | 5 | the shared app calls as asha and as chen | both answer, tracked separately |
 
-The script ends with `7/7 checks passed` and exits 0. Spend is recorded in the background, so the
-budget block can come a request or two after the budget is crossed.
+The script ends with `8/8 checks passed` and exits 0. Output from a real run:
+
+![demo output](docs/images/demo.png)
+
+Spend is recorded in the background, so the budget block can come a request or two after the
+budget is crossed. In the run above, asha was blocked at request 5.
 
 ### 2. See who used what
 
@@ -125,8 +133,13 @@ budget block can come a request or two after the budget is crossed.
 python3 scripts/report.py
 ```
 
-You should see team-alpha with spend, asha near or over 100% of her budget with most of it on
-`smart`, team-beta with almost nothing, and separate numbers for asha and chen under the shared app.
+You should see team-alpha with spend, asha at or over 100% of her budget, team-beta with almost
+nothing, and separate numbers for asha and chen under the shared app:
+
+![report output](docs/images/report.png)
+
+asha shows 118% because the request that crossed her budget was still allowed to finish. The
+next one was refused.
 
 ### 3. Look at it in the admin UI
 
@@ -212,8 +225,10 @@ Any OpenAI SDK works the same way: set the base URL to `http://<host>:4100/v1`.
 ## Tested on
 
 - NVIDIA GB10 (aarch64), Ubuntu, Docker
-- Ollama, with `nemotron-3.5-lightning:30b` as `smart`
+- Ollama, with `llama3.2:3b` as `fast` and `nemotron-3.5-lightning:30b` as `smart`
 - LiteLLM `litellm-database:main-stable`, Postgres 16
+- Result: 8/8 checks passed. Model access refused with 403, budget refused with 422, fallback
+  served by `fast-local`
 
 ## Limits
 
