@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Who used how much: per team, per person (and per model), per end user of the shared app."""
 import json
+import sys
 import time
 
 from gw import KEYS_FILE, call
 
+if not KEYS_FILE.exists():
+    sys.exit("No .keys.json yet. Run: python3 scripts/setup.py")
 keys = json.loads(KEYS_FILE.read_text())
 
 # The gateway enforces budgets from memory and writes spend to Postgres in batches.

@@ -206,7 +206,7 @@ Any OpenAI SDK works the same way: set the base URL to `http://<host>:4100/v1`.
 | `Connection error` on every request | The gateway can't reach the model server. Use `compose.hostnet.yml` |
 | `port is already allocated` | Set `DB_PORT=5434` or `GATEWAY_PORT=4200` in `.env` and start again |
 | Model not found | `FAST_MODEL` / `SMART_MODEL` need the `openai/` prefix and an id from `/v1/models` |
-| `.keys.json already exists` | See [Start over](#start-over) |
+| `already exists` from setup.py | Data from an earlier run is still in the database (the volume is named after the folder). See [Start over](#start-over) |
 | Budget never blocks | Lower the budgets in `setup.py`, then start over |
 
 ## Tested on

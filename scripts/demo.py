@@ -6,6 +6,8 @@ import time
 
 from gw import KEYS_FILE, chat, is_budget_block, is_model_denied, short_error
 
+if not KEYS_FILE.exists():
+    sys.exit("No .keys.json yet. Run: python3 scripts/setup.py")
 keys = json.loads(KEYS_FILE.read_text())
 asha = keys["keys"]["asha"]["key"]
 dev = keys["keys"]["dev"]["key"]

@@ -16,14 +16,26 @@ SHARED_APP = {"budget": 0.02, "models": ["fast"]}
 PER_PERSON_IN_SHARED_APP = 0.001
 
 
+RESET = ("  docker compose -f docker-compose.yml -f compose.hostnet.yml down -v\n"
+         "  rm -f .keys.json\n"
+         "  docker compose -f docker-compose.yml -f compose.hostnet.yml up -d")
+
+
 def must(r, what):
     if not r.ok:
+        if "already exists" in r.text:
+            sys.exit(f"\n{what}: data from an earlier run is still in the database.\n"
+                     f"Start over with:\n{RESET}")
         sys.exit(f"{what} failed ({r.status}): {r.text[:400]}")
     return r.body
 
 
 if KEYS_FILE.exists():
-    sys.exit(f"{KEYS_FILE.name} already exists. To start over, see 'Start over' in the README.")
+    sys.exit(f"{KEYS_FILE.name} already exists, so setup has run before. Start over with:\n{RESET}")
+
+r = call("GET", "/team/list")
+if r.ok and any(t.get("team_alias") in TEAMS for t in (r.body if isinstance(r.body, list) else [])):
+    sys.exit(f"The database already has the demo teams from an earlier run. Start over with:\n{RESET}")
 
 out = {"teams": {}, "keys": {}, "shared_app": {}}
 print(f"{'WHAT':<22}{'BUDGET':>9}   MODELS")
