@@ -1,0 +1,16 @@
+# Use when your model server only listens on 127.0.0.1 (Ollama's default).
+# The gateway joins the host network, so it can reach localhost:11434 directly.
+#   docker compose -f docker-compose.yml -f compose.hostnet.yml up -d
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+
+  gateway:
+    network_mode: host
+    ports: !reset []
+    extra_hosts: !reset []
+    environment:
+      DATABASE_URL: postgresql://litellm:${POSTGRES_PASSWORD:-litellm}@127.0.0.1:${DB_PORT:-5433}/litellm
+      MODEL_API_BASE: ${MODEL_API_BASE_HOSTNET:-http://127.0.0.1:11434/v1}
+    command: ["--config", "/app/config.yaml", "--port", "${GATEWAY_PORT:-4100}"]

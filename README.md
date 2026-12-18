@@ -70,7 +70,14 @@ model `local-model`. For a shared app, add `"user": "<person id>"` to each reque
 - The prices in `config.yaml` are made up. Pick numbers that make sense for your GPUs, e.g. cost of
   the box per month divided by tokens per month.
 - Budgets need the database. Without Postgres the gateway can proxy but won't enforce limits.
-- If the gateway logs a model error, check `MODEL_NAME` and that the model server is reachable
-  from inside Docker at `MODEL_API_BASE`.
+- If requests fail with `Connection error`, the gateway container can't reach your model server.
+  Ollama listens on `127.0.0.1` by default, which containers can't see. Run the gateway on the host
+  network instead (no change to Ollama needed):
+
+  ```bash
+  docker compose down
+  docker compose -f docker-compose.yml -f compose.hostnet.yml up -d
+  ```
+- If the gateway logs a model-not-found error, check `MODEL_NAME` (it needs the `openai/` prefix).
 
 MIT License
