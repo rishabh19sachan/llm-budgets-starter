@@ -7,11 +7,11 @@ import sys
 from gw import KEYS_FILE, call
 
 TEAMS = {
-    "team-alpha": {"budget": 0.02, "people": {"asha": 0.004, "ben": 0.004}},
-    "team-beta": {"budget": 0.02, "people": {"chen": 0.004, "dev": 0.004}},
+    "team-alpha": {"budget": 0.02, "people": {"asha": 0.001, "ben": 0.001}},
+    "team-beta": {"budget": 0.02, "people": {"chen": 0.001, "dev": 0.001}},
 }
 SHARED_APP_BUDGET = 0.02
-PER_PERSON_IN_SHARED_APP = 0.003
+PER_PERSON_IN_SHARED_APP = 0.0008
 
 
 def must(status, body, what):
