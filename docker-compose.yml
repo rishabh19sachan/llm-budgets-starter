@@ -24,7 +24,8 @@ services:
       DATABASE_URL: postgresql://litellm:${POSTGRES_PASSWORD:-litellm}@db:5432/litellm
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set it in .env}
       LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?set it in .env}
-      MODEL_NAME: ${MODEL_NAME:?set it in .env}
+      FAST_MODEL: ${FAST_MODEL:?set it in .env}
+      SMART_MODEL: ${SMART_MODEL:?set it in .env}
       MODEL_API_BASE: ${MODEL_API_BASE:-http://host.docker.internal:11434/v1}
     extra_hosts:
       - "host.docker.internal:host-gateway"   # reach Ollama/vLLM on the host

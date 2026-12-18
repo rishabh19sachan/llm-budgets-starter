@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Who used how much: per team, per person, per end user of the shared app."""
+"""Who used how much: per team, per person (and per model), per end user of the shared app."""
 import json
 
 from gw import KEYS_FILE, call
@@ -8,25 +8,33 @@ keys = json.loads(KEYS_FILE.read_text())
 
 
 def money(x):
-    return f"${(x or 0):.5f}"
+    return f"${(x or 0):.5f}" if x is not None else "     n/a"
 
 
-print(f"{'TEAM':<14}{'SPEND':>12}{'BUDGET':>12}")
+def pct(spend, budget):
+    return f"{100 * (spend or 0) / budget:5.0f}%" if budget else "     -"
+
+
+print(f"{'TEAM':<16}{'SPEND':>11}{'BUDGET':>11}{'USED':>7}")
 for team, tid in keys["teams"].items():
-    s, b = call("GET", f"/team/info?team_id={tid}")
-    ti = b.get("team_info", {}) if s < 300 else {}
-    print(f"{team:<14}{money(ti.get('spend')):>12}{money(ti.get('max_budget')):>12}")
+    r = call("GET", f"/team/info?team_id={tid}")
+    ti = r.body.get("team_info", {}) if r.ok else {}
+    print(f"{team:<16}{money(ti.get('spend')):>11}{money(ti.get('max_budget')):>11}"
+          f"{pct(ti.get('spend'), ti.get('max_budget')):>7}")
 
-print(f"\n{'PERSON (own key)':<20}{'SPEND':>12}{'BUDGET':>12}")
+print(f"\n{'PERSON':<16}{'SPEND':>11}{'BUDGET':>11}{'USED':>7}   BY MODEL")
 for person, k in keys["keys"].items():
-    s, b = call("GET", f"/key/info?key={k['key']}")
-    info = b.get("info", {}) if s < 300 else {}
-    print(f"{person:<20}{money(info.get('spend')):>12}{money(info.get('max_budget')):>12}")
+    r = call("GET", f"/key/info?key={k['key']}")
+    info = r.body.get("info", {}) if r.ok else {}
+    by_model = info.get("model_spend") or {}
+    models = ", ".join(f"{m} {money(s).strip()}" for m, s in by_model.items())
+    print(f"{person:<16}{money(info.get('spend')):>11}{money(info.get('max_budget')):>11}"
+          f"{pct(info.get('spend'), info.get('max_budget')):>7}   {models}")
 
-s, b = call("GET", f"/key/info?key={keys['shared_app']['key']}")
-info = b.get("info", {}) if s < 300 else {}
-print(f"\n{'shared-chat-app':<20}{money(info.get('spend')):>12}{money(info.get('max_budget')):>12}")
+r = call("GET", f"/key/info?key={keys['shared_app']['key']}")
+info = r.body.get("info", {}) if r.ok else {}
+print(f"\n{'shared-chat-app':<16}{money(info.get('spend')):>11}{money(info.get('max_budget')):>11}"
+      f"{pct(info.get('spend'), info.get('max_budget')):>7}")
 for person in ["asha", "chen"]:
-    s, b = call("GET", f"/customer/info?end_user_id={person}")
-    spend = b.get("spend") if s < 300 else None
-    print(f"  as end user {person:<7}{money(spend) if spend is not None else '   n/a':>12}")
+    r = call("GET", f"/customer/info?end_user_id={person}")
+    print(f"  as {person:<11}{money(r.body.get('spend') if r.ok else None):>11}")

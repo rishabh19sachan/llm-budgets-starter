@@ -1,15 +1,47 @@
+# Apps ask for a role ("fast", "smart"), not a model id. Swap models here without touching apps.
+#
+# Local models cost nothing per token, so a budget of $10 would never run out.
+# Each model gets an internal price, so budgets are real limits and a bigger model
+# uses up a budget faster than a small one.
+
 model_list:
-  - model_name: local-model                     # the name your apps use
+  - model_name: fast
     litellm_params:
-      model: os.environ/MODEL_NAME              # e.g. openai/nemotron-3.5-lightning:30b
+      model: os.environ/FAST_MODEL                # e.g. openai/llama3.2:3b
       api_base: os.environ/MODEL_API_BASE
       api_key: none
     model_info:
-      # Local models cost nothing per token, so a budget of $10 means nothing.
-      # Give tokens an internal price so budgets work.
-      # Here: $0.50 per 1M input tokens, $1.50 per 1M output tokens.
-      input_cost_per_token: 0.0000005
-      output_cost_per_token: 0.0000015
+      id: fast-local
+      input_cost_per_token: 0.0000002             # $0.20 per 1M
+      output_cost_per_token: 0.0000006            # $0.60 per 1M
+
+  - model_name: smart
+    litellm_params:
+      model: os.environ/SMART_MODEL               # e.g. openai/nemotron-3.5-lightning:30b
+      api_base: os.environ/MODEL_API_BASE
+      api_key: none
+    model_info:
+      id: smart-local
+      input_cost_per_token: 0.000002              # $2 per 1M
+      output_cost_per_token: 0.000006             # $6 per 1M
+
+  # A deliberately broken deployment, to show fallback. Nothing listens on port 9.
+  - model_name: smart-flaky
+    litellm_params:
+      model: os.environ/SMART_MODEL
+      api_base: http://127.0.0.1:9/v1
+      api_key: none
+      timeout: 5
+    model_info:
+      id: smart-flaky-dead
+
+litellm_settings:
+  # If "smart-flaky" fails, serve the request with "fast" instead of returning an error.
+  fallbacks: [{"smart-flaky": ["fast"]}]
+
+router_settings:
+  num_retries: 0           # fail over at once in the demo; raise it in real use
+  routing_strategy: simple-shuffle
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
